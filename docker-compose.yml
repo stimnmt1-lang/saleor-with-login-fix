@@ -20,13 +20,17 @@ services:
       - backend.env
     environment:
       - DASHBOARD_URL=http://localhost:9000/
-      - ALLOWED_HOSTS=localhost,127.0.0.1,api
+      - ALLOWED_HOSTS=10.118.209.209,localhost,127.0.0.1,api,172.19.0.0/16
 
   dashboard:
     image: ghcr.io/saleor/saleor-dashboard:latest
     ports:
       - 9000:80
     restart: unless-stopped
+    networks:
+      - saleor-backend-tier
+    env_file:
+      - dashboard.env
 
   db:
     image: library/postgres:15-alpine
@@ -41,6 +45,7 @@ services:
     environment:
       - POSTGRES_USER=saleor
       - POSTGRES_PASSWORD=saleor
+      - ALLOWED_HOSTS=10.118.209.209,localhost,127.0.0.1,api
 
   cache:
     image: valkey/valkey:8.1-alpine
